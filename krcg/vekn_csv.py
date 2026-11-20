@@ -446,7 +446,9 @@ def add_translation(
     cards: DictOfCards, line: dict[str, str], lang: models.Lang
 ) -> None:
     """Add a translation to a card."""
-    card = cards[int(line["Id"])]
+    card = cards.get(int(line["Id"]))
+    if not card:
+        return
     card.i18n[lang] = models.Translation(
         name=prefix_name(line[f"Name {lang}-{lang.upper()}"]),
         text=line["Card Text"],

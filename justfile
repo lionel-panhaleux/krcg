@@ -8,8 +8,6 @@ VDB_GITHUB := "https://raw.githubusercontent.com/smeea/vdb/master/misc/cards-upd
 SOURCE := "vtescsv"
 CARDS_GITHUB := if SOURCE == "vdb" { VDB_GITHUB } else if SOURCE == "vtescsv" { VTESCSV_GITHUB } else { error("SOURCE must be vtescsv or vdb") }
 RULINGS_GITHUB := "https://raw.githubusercontent.com/vtes-biased/vtes-rulings/main/rulings"
-VTESCSV_VEKN_NET_FR := "https://www.vekn.net/images/stories/downloads/french/vtescsv_utf8.fr-FR.zip"
-VTESCSV_VEKN_NET_ES := "https://www.vekn.net/images/stories/downloads/spanish/vtescsv_utf8.es-ES.zip"
 
 # Default recipe - show available commands
 default:
@@ -43,9 +41,14 @@ sync-cards:
     @curl -f -s -o krcg/cards/groups.yaml "{{ RULINGS_GITHUB }}/groups.yaml"
     @curl -f -s -o krcg/cards/references.yaml "{{ RULINGS_GITHUB }}/references.yaml"
     @curl -f -s -o krcg/cards/rulings.yaml "{{ RULINGS_GITHUB }}/rulings.yaml"
-    @echo "📥 Fetching translations from vekn.net..."
-    @mkdir -p krcg/cards/vtescsv-fr && curl -f -s "{{ VTESCSV_VEKN_NET_FR }}" | bsdtar -xf - -C krcg/cards/vtescsv-fr
-    @mkdir -p krcg/cards/vtescsv-es && curl -f -s "{{ VTESCSV_VEKN_NET_ES }}" | bsdtar -xf - -C krcg/cards/vtescsv-es
+    @echo "📥 Fetching translations from vtescsv..."
+    @mkdir -p krcg/cards/vtescsv-fr krcg/cards/vtescsv-es
+    @curl -f -s -o krcg/cards/vtescsv-fr/vtescrypt.fr-FR.csv "{{ VTESCSV_GITHUB }}/French/vtescrypt.fr-FR.csv"
+    @curl -f -s -o krcg/cards/vtescsv-fr/vteslib.fr-FR.csv "{{ VTESCSV_GITHUB }}/French/vteslib.fr-FR.csv"
+    @curl -f -s -o krcg/cards/vtescsv-fr/vtessets.fr-FR.csv "{{ VTESCSV_GITHUB }}/French/vtessets.fr-FR.csv"
+    @curl -f -s -o krcg/cards/vtescsv-es/vtescrypt.es-ES.csv "{{ VTESCSV_GITHUB }}/Spanish/vtescrypt.es-ES.csv"
+    @curl -f -s -o krcg/cards/vtescsv-es/vteslib.es-ES.csv "{{ VTESCSV_GITHUB }}/Spanish/vteslib.es-ES.csv"
+    @curl -f -s -o krcg/cards/vtescsv-es/vtessets.es-ES.csv "{{ VTESCSV_GITHUB }}/Spanish/vtessets.es-ES.csv"
     @echo "📥 Fixing CSV files..."
     @uv run python krcg/scripts/fix_csv.py
     @echo "📥 Syncing TWDA..."

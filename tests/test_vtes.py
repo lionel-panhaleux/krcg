@@ -50,20 +50,18 @@ def test_search_mechanics(cards: collections.CardDict) -> None:
 def test_search_i18n(cards: collections.CardDict) -> None:
     """Text search matches the requested language in addition to English."""
     fr = cards.search(
-        card_text="cette carte d'équipement représente un lieu", lang=models.Lang.FR
+        card_text="cette carte ne compte pas comme équipement", lang=models.Lang.FR
     )
-    assert fr == [cards["Living Manse"], cards["The Ankara Citadel, Turkey"]]
+    assert cards["Living Manse"] in fr
+    assert cards["The Ankara Citadel, Turkey"] in fr
     # a language query does not match another language's translation
     assert (
-        cards.search(
-            card_text="esta carta de equipo representa un lugar", lang=models.Lang.FR
-        )
+        cards.search(card_text="esta carta no cuenta como equipo", lang=models.Lang.FR)
         == []
     )
-    es = cards.search(
-        card_text="esta carta de equipo representa un lugar", lang=models.Lang.ES
-    )
-    assert es == [cards["Living Manse"], cards["The Ankara Citadel, Turkey"]]
+    es = cards.search(card_text="esta carta no cuenta como equipo", lang=models.Lang.ES)
+    assert cards["Living Manse"] in es
+    assert cards["The Ankara Citadel, Turkey"] in es
 
 
 def test_search_dimensions(cards: collections.CardDict) -> None:
