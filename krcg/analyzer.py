@@ -197,16 +197,24 @@ def affinity(
     Returns:
         (card, score) pairs by decreasing affinity.
     """
+    if not reference:
+        return []
     decks = list(decks)
     examples = _similar(
         decks, cards, set(reference), similarity, _spoilers(decks, cards)
     )
-    scores: dict[models.Card, float] = collections.defaultdict(float)
-    for card in reference:
-        for friend, score in _affinity(examples, card, cards, kind).items():
-            if not (friend.banned or friend in reference):
-                scores[friend] += score
-    return _ranked(scores)
+    counts = collections.Counter(
+        card
+        for deck in examples
+        for card in dict.fromkeys(c for c, _ in _cards_in(deck, cards, kind))
+    )
+    return _ranked(
+        {
+            card: count / len(examples)
+            for card, count in counts.items()
+            if not (card.banned or card in reference)
+        }
+    )
 
 
 def build_deck(
